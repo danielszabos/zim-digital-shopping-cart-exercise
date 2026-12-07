@@ -6,11 +6,24 @@ public class Cart
 
     private readonly Dictionary<Product, int> _quantities = new();
 
+    private readonly List<IDiscount> _discounts = new(); 
+
     public IReadOnlyDictionary<Product, int> Lines => _quantities.AsReadOnly();
 
     public int ItemCount => _quantities.Values.Sum();
 
-    public int TotalInPence => _quantities.Sum(line => LineTotalInPence(line.Key, line.Value));
+    public int TotalInPence
+    {
+        get
+        {
+            int total = _quantities.Sum(line => LineTotalInPence(line.Key, line.Value));
+            foreach(var discount in _discounts)
+            {
+                total = discount.Apply(total);
+            } 
+            return total;
+        }
+    }
 
     public void Add(Product product)
     {
@@ -52,5 +65,14 @@ public class Cart
 
         decimal discountedPrice = fullPrice * (1 - MultiBuyDiscount);
         return (int)Math.Round(discountedPrice, MidpointRounding.AwayFromZero);
+    }
+
+    public void AddDiscount(IDiscount discount)
+    {
+        if (_discounts.Contains(discount))
+        {
+            return;
+        }
+        _discounts.Add(discount); 
     }
 }

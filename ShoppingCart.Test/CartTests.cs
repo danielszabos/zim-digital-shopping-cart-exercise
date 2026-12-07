@@ -172,4 +172,35 @@ public class CartTests
         Assert.Equal(1, cart.ItemCount);
         Assert.Equal(120, cart.TotalInPence);
     }
+
+    [Fact]
+    public void TwoPensOneMugAndThreeNotebooks_BlackFridayDiscountApplies()
+    {
+        var cart = new Cart();
+        cart.AddDiscount(new BlackFridayDiscount());
+
+        cart.Add(Pen);
+        cart.Add(Pen);
+        cart.Add(Mug);
+        cart.Add(Notebook);
+        cart.Add(Notebook);
+        cart.Add(Notebook);
+
+
+        Assert.Equal(1342, cart.TotalInPence);
+    }
+
+    [Fact]
+    public void AddSameDiscountTwice_OnlyAppliesItOnce()
+    {
+        var cart = new Cart();
+        cart.AddDiscount(new BlackFridayDiscount());
+        cart.AddDiscount(new BlackFridayDiscount());
+
+        cart.Add(Pen);
+        cart.Add(Mug);
+        cart.Add(Notebook);
+
+        Assert.Equal(873, cart.TotalInPence);
+    }
 }
